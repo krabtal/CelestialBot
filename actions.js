@@ -64,36 +64,3 @@ var loopActions = [
   () => clickAt(1280, 270),
   () => clickId('clickable-cb-299'),
 ];
-
-var battle3chars = [
-  () => clickAt(1200, 520),
-  () => clickAt(1100, 520),
-  () => clickAt(950, 520),
-  () => clickAt(880, 520),
-  () => clickAt(730, 520),
-  () => clickAt(630, 520),
-  () => clickAt(1200, 620),
-  () => clickAt(1100, 620),
-  () => clickAt(950, 620),
-  () => clickAt(880, 620),
-  () => clickAt(730, 620),
-  () => clickAt(630, 620),
-];
-
-var battle2chars = [
-  () => clickAt(1085, 385),
-  () => clickAt(975, 385),
-  () => clickAt(870, 385),
-  () => clickAt(765, 385),
-  () => clickAt(1085, 485),
-  () => clickAt(975, 485),
-  () => clickAt(870, 485),
-  () => clickAt(765, 485),
-];
-
-var battle1chars = [
-  () => clickAt(975, 385),
-  () => clickAt(870, 385),
-  () => clickAt(975, 485),
-  () => clickAt(870, 485),
-];

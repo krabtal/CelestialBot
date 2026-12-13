@@ -10,14 +10,8 @@ let activeMode = modes[modeIdx];
 let petAct = true;
 let radAct = true;
 let srCofIndex = 11;
+let beeIdx = 1;
 window.buyCof = false;
-
-function clickBee(id) {
-  const el = document.getElementById(id);
-  if (el && (el.classList.contains('can') || String(el.className).includes('can'))) {
-    el.click();
-  }
-}
 
 function addBatch(arr) {
   queue.push({ fn: () => { savedTab = player.tab; }, rep: false });
@@ -76,28 +70,6 @@ function startEngine() {
     return;
   }
 
-  if (activeMode === 'BH') {
-    const cnt = Object.values(player?.bh?.characters || {})
-      .filter(c => c && c.id !== 'none').length;
-    queue = [...(cnt === 3 ? battle3chars : cnt === 2 ? battle2chars : battle1chars)];
-
-    timerId = setInterval(() => {
-      document.querySelectorAll('.goldenCookie').forEach(c => c.click());
-      if (document.getElementById('clickable-bh-Give-Up')) {
-        if (player.bh.respawnTimer <= 0) {
-          const act = queue.shift();
-          act();
-          queue.push(act);
-        }
-      } else {
-        document.getElementById('clickable-stagnantSynestia-enter')?.click();
-      }
-    }, 50);
-
-    if (window.updateUI) window.updateUI();
-    return;
-  }
-
   if (activeMode === 'cb') {
     player.universe = 'CB';
     if (petAct) {
@@ -125,13 +97,22 @@ function startEngine() {
     enqSR();
     subTimers.push(setInterval(enqSR, 1000));
   } else if (activeMode === 'bee') {
-    [
-      () => clickBee('clickable-bpl-13'),
-      () => clickBee('clickable-bpl-12'),
-      () => clickBee('clickable-bpl-11'),
-    ].forEach(fn => queue.push({ fn, rep: true }));
+    player.universe = 'UB';
+    beeIdx = 3;
+    queue.push(
+      { fn: () => showTab('bpl'), rep: false },
+      {
+        fn: () => {
+          const el = document.getElementById(`clickable-bpl-1${beeIdx}`);
+          if (el && !el.classList.contains('locked')) {
+            el.click();
+            beeIdx = (beeIdx == 1) ? 3 : beeIdx - 1;
+          }
+        },
+        rep: true
+      }
+    );
   }
-
   subTimers.push(
     setInterval(() => { if (petAct) addBatch(DotKnightActions); }, 55000),
     setInterval(() => { if (petAct) addBatch(DragonActions); }, 25000),
