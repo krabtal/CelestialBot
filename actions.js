@@ -52,6 +52,7 @@ var smeRadiationActions = [
 
 
 var startActions = [
+  () => showTab('cb'),
   () => clickAt(850, 220)
 ];
 

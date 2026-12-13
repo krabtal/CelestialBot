@@ -4,13 +4,20 @@ let timerId = null;
 let subTimers = [];
 let isPressed = false;
 let isRunning = false;
-const modes = ['idle', 'cb', 'cof', 'BH'];
+const modes = ['idle', 'cb', 'cof', 'BH', 'bee'];
 let modeIdx = 0;
 let activeMode = modes[modeIdx];
 let petAct = true;
 let radAct = true;
 let srCofIndex = 11;
 window.buyCof = false;
+
+function clickBee(id) {
+  const el = document.getElementById(id);
+  if (el && (el.classList.contains('can') || String(el.className).includes('can'))) {
+    el.click();
+  }
+}
 
 function addBatch(arr) {
   queue.push({ fn: () => { savedTab = player.tab; }, rep: false });
@@ -117,6 +124,12 @@ function startEngine() {
     };
     enqSR();
     subTimers.push(setInterval(enqSR, 1000));
+  } else if (activeMode === 'bee') {
+    [
+      () => clickBee('clickable-bpl-13'),
+      () => clickBee('clickable-bpl-12'),
+      () => clickBee('clickable-bpl-11'),
+    ].forEach(fn => queue.push({ fn, rep: true }));
   }
 
   subTimers.push(
