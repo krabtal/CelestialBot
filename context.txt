@@ -1,0 +1,45 @@
+markdown
+# Контекст проекта: celestial_bot (Tampermonkey)
+
+Бот-автокликер для браузерной игры **Celestial Incremental** (`https://icecreamdudes.github.io/celestial_incremental/`).
+Исходный код игры на GitHub `https://github.com/Icecreamdudes/celestial_incremental/`
+Скрипт разбит на локальные модули, подключаемые в Tampermonkey через `@require file:///...` (`@grant none`), а его актуальные копии размещены по прямым ссылкам:
+- `https://kolyan.flyhub.ru/celestial/actions.js`
+- `https://kolyan.flyhub.ru/celestial/actions.js
+- `https://kolyan.flyhub.ru/celestial/actions.js`
+- `https://kolyan.flyhub.ru/celestial/actions.js`
+
+## Архитектура модулей
+
+1. **`helpers.js`**
+   - `clickAt(x, y)` — эмуляция клика по координатам через `document.elementFromPoint(x, y)` и `MouseEvent`.
+   - `clickId(id)` — клик по ID элемента; если элемент не найден (`!el`), вызывает `stopAll()` (защита от сбоев при смене экрана).
+   - `sendKey(type, key, code, keyCode)` — отправка событий клавиатуры (`keydown`/`keyup`).
+
+2. **`actions.js`**
+   - Массивы действий: `MarcelActions`, `DotKnightActions`, `DragonActions`, `SingPetActions`, `RadiationActions`, `smeRadiationActions`, `startActions`, `loopActions`.
+   - Примечание: в этих массивах **нет** финального возврата на исходную вкладку — возврат делает обёртка `addBatch()` в `engine.js`.
+
+3. **`engine.js`**
+   - Единый движок очереди задач `queue` (`{ fn, rep }`) с базовым тиком `100 мс` и фоновыми таймерами в массиве `subTimers`.
+   - **Режимы (`modes = ['idle', 'cb', 'cof', 'BH']`):**
+     - `idle` — холостой режим: работает только фоновый сбор `.goldenCookie` и периодические задачи (`PetAct` / `RadAct`).
+     - `cb` — устанавливает `player.universe = 'CB'`, при старте (если `petAct`) добавляет `MarcelActions`, `DotKnightActions`, `DragonActions`, затем разовый `startActions` и циклический `loopActions`.
+     - `cof` — раз в `1000 мс` ставит в очередь клик по `clickable-co-1000`; если `window.buyCof === true`, дополнительно прокликивает `clickable-cof-11` … `clickable-cof-17` по кругу и координаты `(760, 750)`, `(1020, 750)`, `(1265, 750)`.
+     - `BH` — отдельный боевой режим с тиком `50 мс`. **Игнорирует `petAct`, `radAct` и сбор печенек** (ранний `return`). При старте динамически строит очередь кликов для активных бойцов (`Object.values(player?.bh?.characters || {})` где `c.id !== 'none'`) по ID кнопок `clickable-bh-C{idx}-Skill-{0..3}`. Кликает, если есть `#clickable-bh-Give-Up` и `player.bh.respawnTimer <= 0`, иначе кликает `#clickable-stagnantSynestia-enter`.
+   - **Фоновые задачи (в `idle`, `cb`, `cof`):**
+     - Каждые `100 мс`: автоклик по всем `.goldenCookie`.
+     - Каждые `25 сек`: `DragonActions` (если `petAct`).
+     - Каждые `55 сек`: `DotKnightActions` (если `petAct`).
+     - Каждые `300 сек`: `SingPetActions` (если `petAct`), а также `RadiationActions` и `smeRadiationActions` (если `radAct`).
+   - **`addBatch(arr)`:** запоминает текущую вкладку (`savedTab = player.tab`), добавляет все элементы `arr` в очередь, в конце возвращает вкладку через `showTab(savedTab)`.
+   - **Горячие клавиши:** `F2` — старт/стоп текущего режима; `F3` — цикл нажатия/отпускания клавиши `D` (`100 мс`, `activeMode = ''`). Одновременная работа нескольких режимов запрещена (`stopAll()` при любом переключении).
+
+4. **`ui.js`**
+   - Фиксированная панель `#bot-control-panel` в правом нижнем углу экрана (`height: 20px`, без отступов, `z-index: 999999`).
+   - Кнопки: `ON/OFF` (дублирует `F2`), `Mode: idle/cb/cof/BH` (переключает режим по кругу), `PetAct: ON/OFF`, `RadAct: ON/OFF`.
+
+## Правила генерации ответов для ИИ в новом чате
+- Сразу проверять актуальный код по ссылкам `https://kolyan.flyhub.ru/celestial/...` перед внесением изменений.
+- Выдавать код компактными блоками (или только изменённые функции/файлы), без лишних комментариев и `console.log`, чтобы длинные ответы не обрезались интерфейсом чата.
+- Учитывать изоляцию Tampermonkey: всё, что должно быть доступно из консоли браузера (`F12`), привязывать к `window.`.
