@@ -94,6 +94,7 @@
 
   const bPet = mk('PetAct: ON', () => { petAct = !petAct; window.updateUI(); });
   const bRad = mk('RadAct: ON', () => { radAct = !radAct; window.updateUI(); });
+  const bBeta = mk('β', () => { player.universe = 'UB'; });
 
   window.updateUI = () => {
     bRun.textContent = isRunning ? 'ON' : 'OFF';
@@ -105,7 +106,7 @@
     bRad.style.background = radAct ? '#2e7d32' : '#222';
   };
 
-  p.append(bRun, modeContainer, bPet, bRad);
+  p.append(bRun, modeContainer, bPet, bRad, bBeta);
   document.body.appendChild(p);
   window.updateUI();
 })();
