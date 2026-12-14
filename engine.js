@@ -97,8 +97,7 @@ function startEngine() {
     beeIdx = 3;
     queue.push({
       fn: () => {
-        const el = document.getElementById();
-        if (player.bpl.pollen > 0) {
+        if (player.bpl.pollen.mag > 0) {
           clickClickable('bpl', `1${beeIdx}`);
           beeIdx = (beeIdx === 1) ? 3 : beeIdx - 1;
         }
