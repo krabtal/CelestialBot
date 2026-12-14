@@ -1,32 +1,24 @@
 var MarcelActions = [
-  () => showTab('ev8'),
-  () => clickAt(937, 163),
-  () => clickId('clickable-ev8-99'),
-  () => clickAt(1045, 163),
-  () => clickId('clickable-ev8-199'),
+  () => clickClickable("ev8", 99),
+  () => clickClickable("ev8", 199),
 ];
 
 var DotKnightActions = [
-  () => showTab('ep0'),
-  () => clickId('clickable-ep0-99'),
+  () => clickClickable("ep0", 99),
 ];
 
 var DragonActions = [
-  () => showTab('ep1'),
-  () => clickId('clickable-ep1-1'),
-  () => clickId('clickable-ep1-2'),
-  () => clickId('clickable-ep1-3'),
-  () => clickId('clickable-ep1-4'),
+  () => clickClickable("ep1", 1),
+  () => clickClickable("ep1", 2),
+  () => clickClickable("ep1", 3),
+  () => clickClickable("ep1", 4),
+  () => clickClickable("ep1", 5),
 ];
 
 var SingPetActions = [
-  () => showTab('sp'),
-  () => clickAt(900, 100),
-  () => clickId('buyable-sp-11'),
-  () => clickAt(1070, 100),
-  () => clickId('buyable-sp-21'),
-  () => clickAt(1240, 100),
-  () => clickId('buyable-sp-31'),
+  () => clickClickable("sp", 11),
+  () => clickClickable("sp", 12),
+  () => clickClickable("sp", 13),
 ];
 
 var RadiationActions = [
@@ -51,16 +43,8 @@ var smeRadiationActions = [
 ];
 
 
-var startActions = [
-  () => showTab('cb'),
-  () => clickAt(850, 220)
-];
-
 var loopActions = [
-  () => clickAt(880, 270),
-  () => clickId('clickable-cb-99'),
-  () => clickAt(980, 270),
-  () => clickId('clickable-cb-199'),
-  () => clickAt(1280, 270),
-  () => clickId('clickable-cb-299'),
+  () => clickClickable("cb", 99),
+  () => clickClickable("cb", 199),
+  () => clickClickable("cb", 299),
 ];

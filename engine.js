@@ -1,5 +1,4 @@
 let queue = [];
-let savedTab = null;
 let timerId = null;
 let subTimers = [];
 let isPressed = false;
@@ -12,12 +11,6 @@ let radAct = true;
 let srCofIndex = 11;
 let beeIdx = 1;
 window.buyCof = false;
-
-function addBatch(arr) {
-  queue.push({ fn: () => { savedTab = player.tab; }, rep: false });
-  arr.forEach(fn => queue.push({ fn, rep: false }));
-  queue.push({ fn: () => showTab(savedTab), rep: false });
-}
 
 function stopAll() {
   if (timerId !== null) {
@@ -71,13 +64,11 @@ function startEngine() {
   }
 
   if (activeMode === 'cb') {
-    player.universe = 'CB';
     if (petAct) {
-      addBatch(MarcelActions);
-      addBatch(DotKnightActions);
-      addBatch(DragonActions);
+      MarcelActions.forEach(fn => queue.push({ fn, rep: false }));
+      DotKnightActions.forEach(fn => queue.push({ fn, rep: false }));
+      DragonActions.forEach(fn => queue.push({ fn, rep: false }));
     }
-    startActions.forEach(fn => queue.push({ fn, rep: false }));
     loopActions.forEach(fn => queue.push({ fn, rep: true }));
   } else if (activeMode === 'cof') {
     srCofIndex = 11;
@@ -114,11 +105,14 @@ function startEngine() {
     );
   }
   subTimers.push(
-    setInterval(() => { if (petAct) addBatch(DotKnightActions); }, 55000),
-    setInterval(() => { if (petAct) addBatch(DragonActions); }, 25000),
+    setInterval(() => { if (petAct) DotKnightActions.forEach(fn => queue.push({ fn, rep: false })); }, 55000),
+    setInterval(() => { if (petAct) DragonActions.forEach(fn => queue.push({ fn, rep: false })); }, 25000),
     setInterval(() => {
-      if (petAct) addBatch(SingPetActions);
-      if (radAct) { addBatch(RadiationActions); addBatch(smeRadiationActions); }
+      if (petAct) SingPetActions.forEach(fn => queue.push({ fn, rep: false }));
+      if (radAct) {
+        RadiationActions.forEach(fn => queue.push({ fn, rep: false }));
+        smeRadiationActions.forEach(fn => queue.push({ fn, rep: false }));
+      }
     }, 300000)
   );
 
