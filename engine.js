@@ -94,15 +94,16 @@ function startEngine() {
       delay: 1
     });
   } else if (activeMode === 'bee') {
-    beeIdx = 3;
+    plIdx = 3;
     queue.push({
       fn: () => {
-        if (player.bpl.pollen.mag > 0) {
-          clickClickable('bpl', `1${beeIdx}`);
-          beeIdx = (beeIdx === 1) ? 3 : beeIdx - 1;
+        const id = 10 + plIdx;
+        if (player?.bpl?.pollen?.gt(0)) {
+          clickClickable('bpl', id);
+          plIdx = (plIdx === 1) ? 3 : plIdx - 1;
         }
       },
-      delay: 0.01
+      delay: 1
     });
   }
 
