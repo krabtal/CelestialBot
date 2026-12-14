@@ -11,9 +11,8 @@ var PetActions = [
   { fn: () => buyBuyable('sp', 31), delay: 300 },
 ];
 
-
 var loopActions = [
-  () => clickClickable("cb", 99),
-  () => clickClickable("cb", 199),
-  () => clickClickable("cb", 299),
+  { fn: () => clickClickable("cb", 99), delay: 0.01 },
+  { fn: () => clickClickable("cb", 199), delay: 0.01 },
+  { fn: () => clickClickable("cb", 299), delay: 0.01 },
 ];

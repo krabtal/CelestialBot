@@ -11,6 +11,33 @@ let srCofIndex = 11;
 let beeIdx = 3;
 window.buyCof = false;
 
+
+function scheduleTask(task) {
+  if (!isRunning || !task.delay || task.delay <= 0) return;
+  const id = setTimeout(() => {
+    pendingTimers.delete(id);
+    if (isRunning) queue.push(task);
+  }, task.delay * 1000);
+  pendingTimers.add(id);
+}
+
+function stopAll() {
+  if (timerId !== null) {
+    clearInterval(timerId);
+    timerId = null;
+  }
+  pendingTimers.forEach(clearTimeout);
+  pendingTimers.clear();
+  if (isPressed) {
+    sendKey('keyup', 'd', 'KeyD', 68);
+    isPressed = false;
+  }
+  isRunning = false;
+  queue = [];
+  if (activeMode === '') activeMode = modes[modeIdx];
+  if (window.updateUI) window.updateUI();
+}
+
 function startEngine() {
   stopAll();
   isRunning = true;
