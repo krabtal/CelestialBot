@@ -7,7 +7,6 @@ const modes = ['idle', 'cb', 'cof', 'BH', 'bee'];
 let modeIdx = 0;
 let activeMode = modes[modeIdx];
 let petAct = true;
-let radAct = true;
 let srCofIndex = 11;
 let beeIdx = 1;
 window.buyCof = false;
@@ -64,11 +63,6 @@ function startEngine() {
   }
 
   if (activeMode === 'cb') {
-    if (petAct) {
-      MarcelActions.forEach(fn => queue.push({ fn, rep: false }));
-      DotKnightActions.forEach(fn => queue.push({ fn, rep: false }));
-      DragonActions.forEach(fn => queue.push({ fn, rep: false }));
-    }
     loopActions.forEach(fn => queue.push({ fn, rep: true }));
   } else if (activeMode === 'cof') {
     srCofIndex = 11;
@@ -104,17 +98,7 @@ function startEngine() {
       }
     );
   }
-  subTimers.push(
-    setInterval(() => { if (petAct) DotKnightActions.forEach(fn => queue.push({ fn, rep: false })); }, 55000),
-    setInterval(() => { if (petAct) DragonActions.forEach(fn => queue.push({ fn, rep: false })); }, 25000),
-    setInterval(() => {
-      if (petAct) SingPetActions.forEach(fn => queue.push({ fn, rep: false }));
-      if (radAct) {
-        RadiationActions.forEach(fn => queue.push({ fn, rep: false }));
-        smeRadiationActions.forEach(fn => queue.push({ fn, rep: false }));
-      }
-    }, 300000)
-  );
+  }
 
   timerId = setInterval(() => {
     document.querySelectorAll('.goldenCookie').forEach(c => c.click());
