@@ -1,6 +1,6 @@
 let queue = [];
 let timerId = null;
-let subTimers = [];
+let pendingTimers = new Set();
 let isPressed = false;
 let isRunning = false;
 const modes = ['idle', 'cb', 'cof', 'BH', 'bee'];
@@ -8,25 +8,9 @@ let modeIdx = 0;
 let activeMode = modes[modeIdx];
 let petAct = true;
 let srCofIndex = 11;
-let beeIdx = 1;
+let beeIdx = 3;
 window.buyCof = false;
 
-function stopAll() {
-  if (timerId !== null) {
-    clearInterval(timerId);
-    timerId = null;
-  }
-  subTimers.forEach(id => clearInterval(id));
-  subTimers = [];
-  if (isPressed) {
-    sendKey('keyup', 'd', 'KeyD', 68);
-    isPressed = false;
-  }
-  isRunning = false;
-  queue = [];
-  if (activeMode === '') activeMode = modes[modeIdx];
-  if (window.updateUI) window.updateUI();
-}
 function startEngine() {
   stopAll();
   isRunning = true;
@@ -34,13 +18,11 @@ function startEngine() {
 
   if (activeMode === 'BH') {
     const chars = Object.values(player?.bh?.characters || {});
-    queue = [];
-
     chars.forEach((c, idx) => {
       if (c && c.id !== 'none') {
         for (let s = 0; s <= 3; s++) {
           const skillId = `clickable-bh-C${idx}-Skill-${s}`;
-          queue.push(() => document.getElementById(skillId)?.click());
+          queue.push({ fn: () => document.getElementById(skillId)?.click(), delay: 0.01 });
         }
       }
     });
@@ -49,9 +31,9 @@ function startEngine() {
       document.querySelectorAll('.goldenCookie').forEach(c => c.click());
       if (document.getElementById('clickable-bh-Give-Up')) {
         if (player.bh.respawnTimer <= 0 && queue.length > 0) {
-          const act = queue.shift();
-          act();
-          queue.push(act);
+          const t = queue.shift();
+          t.fn();
+          scheduleTask(t);
         }
       } else {
         document.getElementById('clickable-stagnantSynestia-enter')?.click();
@@ -62,42 +44,40 @@ function startEngine() {
     return;
   }
 
+  if (petAct) queue.push(...PetActions);
+
   if (activeMode === 'cb') {
-    loopActions.forEach(fn => queue.push({ fn, rep: true }));
+    queue.push(...loopActions);
   } else if (activeMode === 'cof') {
     srCofIndex = 11;
-    const enqSR = () => {
-      const c = srCofIndex;
-      srCofIndex = (srCofIndex >= 17) ? 11 : srCofIndex + 1;
-      queue.push({ fn: () => clickId('clickable-co-1000'), rep: false });
-      if (window.buyCof) {
-        queue.push(
-          { fn: () => clickId(`clickable-cof-${c}`), rep: false },
-          { fn: () => clickAt(760, 750), rep: false },
-          { fn: () => clickAt(1020, 750), rep: false },
-          { fn: () => clickAt(1265, 750), rep: false }
-        );
-      }
-    };
-    enqSR();
-    subTimers.push(setInterval(enqSR, 1000));
+    queue.push({
+      fn: () => {
+        const c = srCofIndex;
+        srCofIndex = (srCofIndex >= 17) ? 11 : srCofIndex + 1;
+        clickClickable('co', 1000);
+        if (window.buyCof) {
+          queue.push(
+            { fn: () => clickClickable('cof', c), delay: 0 },
+            { fn: () => clickAt(760, 750), delay: 0 },
+            { fn: () => clickAt(1020, 750), delay: 0 },
+            { fn: () => clickAt(1265, 750), delay: 0 }
+          );
+        }
+      },
+      delay: 1
+    });
   } else if (activeMode === 'bee') {
-    player.universe = 'UB';
     beeIdx = 3;
-    queue.push(
-      { fn: () => showTab('bpl'), rep: false },
-      {
-        fn: () => {
-          const el = document.getElementById(`clickable-bpl-1${beeIdx}`);
-          if (el && !el.classList.contains('locked')) {
-            el.click();
-            beeIdx = (beeIdx == 1) ? 3 : beeIdx - 1;
-          }
-        },
-        rep: true
-      }
-    );
-  }
+    queue.push({
+      fn: () => {
+        const el = document.getElementById(`clickable-bpl-1${beeIdx}`);
+        if (el && !el.classList.contains('locked')) {
+          el.click();
+          beeIdx = (beeIdx === 1) ? 3 : beeIdx - 1;
+        }
+      },
+      delay: 0.01
+    });
   }
 
   timerId = setInterval(() => {
@@ -105,7 +85,7 @@ function startEngine() {
     if (queue.length > 0) {
       const t = queue.shift();
       t.fn();
-      if (t.rep && isRunning) queue.push(t);
+      scheduleTask(t);
     }
   }, 100);
 

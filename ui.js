@@ -92,8 +92,13 @@
 
   modeContainer.append(modeText, modeArrow, dropdownList);
 
-  const bPet = mk('PetAct: ON', () => { petAct = !petAct; window.updateUI(); });
-  const bBeta = mk('β', () => { player.universe = 'UB'; });
+  const bPet = mk('PetAct: ON', () => {
+    petAct = !petAct;
+    if (isRunning && activeMode !== 'BH') startEngine();
+    else window.updateUI();
+  });
+  
+const bBeta = mk('β', () => { player.universe = 'UB'; });
 
   window.updateUI = () => {
     bRun.textContent = isRunning ? 'ON' : 'OFF';
