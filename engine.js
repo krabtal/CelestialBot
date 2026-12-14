@@ -97,9 +97,9 @@ function startEngine() {
     beeIdx = 3;
     queue.push({
       fn: () => {
-        const el = document.getElementById(`clickable-bpl-1${beeIdx}`);
-        if (el && !el.classList.contains('locked')) {
-          el.click();
+        const el = document.getElementById();
+        if (player.bpl.pollen > 0) {
+          clickClickable('bpl', `1${beeIdx}`);
           beeIdx = (beeIdx === 1) ? 3 : beeIdx - 1;
         }
       },
