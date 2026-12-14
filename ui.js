@@ -97,7 +97,7 @@
     if (isRunning && activeMode !== 'BH') startEngine();
     else window.updateUI();
   });
-  
+
 const bBeta = mk('β', () => { player.universe = 'UB'; });
 
   window.updateUI = () => {
@@ -108,7 +108,7 @@ const bBeta = mk('β', () => { player.universe = 'UB'; });
     bPet.style.background = petAct ? '#2e7d32' : '#222';
   };
 
-  p.append(bRun, modeContainer, bPet, bBeta);
+  p.append(bRun, modeContainer, bPet, bBeta); 
   document.body.appendChild(p);
   window.updateUI();
 })();

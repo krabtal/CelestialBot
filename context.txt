@@ -4,10 +4,10 @@ markdown
 Бот-автокликер для браузерной игры **Celestial Incremental** (`https://icecreamdudes.github.io/celestial_incremental/`).
 Исходный код игры на GitHub `https://github.com/Icecreamdudes/celestial_incremental/`
 Скрипт разбит на локальные модули, подключаемые в Tampermonkey через `@require file:///...` (`@grant none`), а его актуальные копии размещены по прямым ссылкам:
-- `https://kolyan.flyhub.ru/celestial/helpers.js`
-- `https://kolyan.flyhub.ru/celestial/actions.js
-- `https://kolyan.flyhub.ru/celestial/engine.js`
-- `https://kolyan.flyhub.ru/celestial/ui.js`
+- `https://github.com/krabtal/CelestialBot/blob/main/helpers.js`
+- `https://github.com/krabtal/CelestialBot/blob/main/actions.js
+- `https://github.com/krabtal/CelestialBot/blob/main/engine.js`
+- `https://github.com/krabtal/CelestialBot/blob/main/ui.js`
 
 ## Архитектура модулей
 
