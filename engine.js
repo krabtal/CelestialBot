@@ -3,12 +3,13 @@ let timerId = null;
 let pendingTimers = new Set();
 let isPressed = false;
 let isRunning = false;
-const modes = ['idle', 'cb', 'cof', 'BH', 'bee'];
+const modes = ['idle', 'cof', 'BH'];
 let modeIdx = 0;
 let activeMode = modes[modeIdx];
 let petAct = true;
+let cbAct = false;
+let beeAct = false;
 let srCofIndex = 11;
-let beeIdx = 3;
 window.buyCof = false;
 
 
@@ -72,10 +73,13 @@ function startEngine() {
   }
 
   if (petAct) queue.push(...PetActions);
+  if (cbAct) queue.push(...loopActions);
+  if (beeAct) {
+    plIdx = 3;
+    queue.push(...BeeActions);
+  }
 
-  if (activeMode === 'cb') {
-    queue.push(...loopActions);
-  } else if (activeMode === 'cof') {
+  if (activeMode === 'cof') {
     srCofIndex = 11;
     queue.push({
       fn: () => {
@@ -93,20 +97,8 @@ function startEngine() {
       },
       delay: 1
     });
-  } else if (activeMode === 'bee') {
-    plIdx = 3;
-    queue.push({
-      fn: () => {
-        const id = 10 + plIdx;
-        if (player?.bpl?.pollen?.gt(0)) {
-          clickClickable('bpl', id);
-          plIdx = (plIdx === 1) ? 3 : plIdx - 1;
-        }
-      },
-      delay: 1
-    });
   }
-
+  
   timerId = setInterval(() => {
     document.querySelectorAll('.goldenCookie').forEach(c => c.click());
     if (queue.length > 0) {

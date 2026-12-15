@@ -92,23 +92,31 @@
 
   modeContainer.append(modeText, modeArrow, dropdownList);
 
-  const bPet = mk('PetAct: ON', () => {
-    petAct = !petAct;
+  const toggleFlag = (getter, setter) => {
+    setter(!getter());
     if (isRunning && activeMode !== 'BH') startEngine();
     else window.updateUI();
-  });
+  };
 
-const bBeta = mk('β', () => { player.universe = 'UB'; });
+  const bPet = mk('PetAct: ON', () => toggleFlag(() => petAct, v => { petAct = v; }));
+  const bCB  = mk('CB: OFF',    () => toggleFlag(() => cbAct,  v => { cbAct = v; }));
+  const bBee = mk('Bee: OFF',   () => toggleFlag(() => beeAct, v => { beeAct = v; }));
+
+  const bBeta = mk('β', () => { player.universe = 'UB'; });
 
   window.updateUI = () => {
     bRun.textContent = isRunning ? 'ON' : 'OFF';
     bRun.style.background = isRunning ? '#2e7d32' : '#222';
     modeText.textContent = `Mode: ${activeMode || 'D'}`;
+    bCB.textContent = `CB: ${cbAct ? 'ON' : 'OFF'}`;
+    bCB.style.background = cbAct ? '#2e7d32' : '#222';
+    bBee.textContent = `Bee: ${beeAct ? 'ON' : 'OFF'}`;
+    bBee.style.background = beeAct ? '#2e7d32' : '#222'; 
     bPet.textContent = `PetAct: ${petAct ? 'ON' : 'OFF'}`;
     bPet.style.background = petAct ? '#2e7d32' : '#222';
   };
 
-  p.append(bRun, modeContainer, bPet, bBeta); 
+  p.append(bRun, modeContainer, bCB, bBee, bPet, bBeta); 
   document.body.appendChild(p);
   window.updateUI();
 })();
