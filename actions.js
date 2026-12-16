@@ -12,6 +12,17 @@ var PetActions = [
   { fn: () => buyBuyable('sp', 31), delay: 300 },
 ];
 
+var CFActions = [
+  { fn: () => clickClickable('wof', 12), delay: 15 },
+  { fn: () => clickClickable('wof', 201), delay: 15 },
+  { fn: () => buyBuyable('cf', 13), delay: 15 },
+  { fn: () => buyBuyable('cf', 12), delay: 15 },
+  { fn: () => buyBuyable('cf', 11), delay: 15 },
+  { fn: () => buyBuyable('cf', 14), delay: 15 },
+  { fn: () => clickClickable('cf', 13), delay: 15 },
+  { fn: () => clickClickable('cf', 11), delay: 15 },
+];
+
 var loopActions = [
   { fn: () => clickClickable("cb", 99), delay: 0.2 },
   { fn: () => clickClickable("cb", 199), delay: 0.4 },

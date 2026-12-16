@@ -7,10 +7,55 @@ const modes = ['idle', 'cof', 'BH'];
 let modeIdx = 0;
 let activeMode = modes[modeIdx];
 let petAct = true;
+let cfAct = false;
 let cbAct = false;
 let beeAct = false;
+let anTimerId = null;
 let srCofIndex = 11;
 window.buyCof = false;
+let customClickables = [];
+let customBuyables = [];
+const SETTINGS_KEY = 'celestial_bot_settings';
+
+function saveSettings() {
+  try {
+    const modeToSave = modes.includes(activeMode) ? activeMode : modes[modeIdx];
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify({
+      isRunning: isRunning && activeMode !== '',
+      activeMode: modeToSave,
+      petAct,
+      cfAct,
+      cbAct,
+      beeAct,
+      anActive: anTimerId !== null,
+      customClickables,
+      customBuyables
+    }));
+  } catch (e) {}
+}
+
+function loadSettings() {
+  try {
+    const raw = localStorage.getItem(SETTINGS_KEY);
+    if (!raw) return;
+    const saved = JSON.parse(raw);
+    if (!saved || typeof saved !== 'object') return;
+
+    if (typeof saved.activeMode === 'string' && modes.includes(saved.activeMode)) {
+      activeMode = saved.activeMode;
+      modeIdx = modes.indexOf(activeMode);
+    }
+    if (typeof saved.petAct === 'boolean') petAct = saved.petAct;
+    if (typeof saved.cfAct === 'boolean') cfAct = saved.cfAct;
+    if (typeof saved.cbAct === 'boolean') cbAct = saved.cbAct;
+    if (typeof saved.beeAct === 'boolean') beeAct = saved.beeAct;
+    if (Array.isArray(saved.customClickables)) customClickables = saved.customClickables;
+    if (Array.isArray(saved.customBuyables)) customBuyables = saved.customBuyables;
+
+    if (saved.anActive === true && anTimerId === null) toggleAn();
+    if (saved.isRunning === true && !isRunning) startEngine();
+  } catch (e) {}
+}
 
 
 function scheduleTask(task) {
@@ -20,6 +65,18 @@ function scheduleTask(task) {
     if (isRunning) queue.push(task);
   }, task.delay * 1000);
   pendingTimers.add(id);
+}
+
+function toggleAn() {
+  if (anTimerId === null) {
+    anTimerId = setInterval(() => {
+      clickClickable('fu', 32);
+    }, 60000);
+  } else {
+    clearInterval(anTimerId);
+    anTimerId = null;
+  }
+  if (window.updateUI) window.updateUI();
 }
 
 function stopAll() {
@@ -73,11 +130,22 @@ function startEngine() {
   }
 
   if (petAct) queue.push(...PetActions);
+  if (cfAct) queue.push(...CFActions);
   if (cbAct) queue.push(...loopActions);
   if (beeAct) {
     plIdx = 3;
     queue.push(...BeeActions);
   }
+  customClickables.forEach(item => {
+    if (item.enabled) {
+      queue.push({ fn: () => clickClickable(item.tab, item.id), delay: (Number(item.delay) || 0) / 1000 });
+    }
+  });
+  customBuyables.forEach(item => {
+    if (item.enabled) {
+      queue.push({ fn: () => buyBuyable(item.tab, item.id), delay: (Number(item.delay) || 0) / 1000 });
+    }
+  });
 
   if (activeMode === 'cof') {
     srCofIndex = 11;
@@ -130,3 +198,5 @@ document.addEventListener('keydown', e => {
     isRunning ? stopAll() : startEngine();
   }
 });
+
+loadSettings();
